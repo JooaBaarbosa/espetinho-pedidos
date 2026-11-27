@@ -1,0 +1,212 @@
+.resumo {
+  display: grid;
+  gap: 1rem;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo), sans-serif;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.data {
+  margin: 0;
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--suave);
+}
+
+.navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.seta,
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 2px solid var(--madeira);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--madeira);
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.seta {
+  padding-inline: 0.5rem;
+}
+
+.seta:hover:not(:disabled),
+.botao:hover {
+  background: var(--papel-escuro);
+}
+
+.seta:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.seta:focus-visible,
+.botao:focus-visible,
+.entrada:focus-visible {
+  outline: 3px solid var(--brasa);
+  outline-offset: 2px;
+}
+
+.campo {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.campoRotulo {
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.entrada {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--madeira);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.carregando,
+.vazio,
+.vazioSabor {
+  margin: 0;
+  color: var(--suave);
+}
+
+.vazio {
+  padding: 1.5rem 0;
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.erro {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  color: var(--brasa);
+  font-weight: 700;
+}
+
+.erro p {
+  margin: 0;
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.625rem 0.75rem;
+  border: 2px solid var(--madeira);
+  border-radius: var(--raio);
+  background: var(--madeira);
+  color: var(--cobre);
+}
+
+.rotulo {
+  max-width: 100%;
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--linha);
+}
+
+.numero {
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.numeroTexto {
+  font-size: 1.5rem;
+}
+
+.subtitulo {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-titulo), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sabores {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--linha);
+}
+
+.sabor {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 2px solid var(--linha);
+  font-size: 1.0625rem;
+}
+
+.quantidade {
+  font-family: var(--font-rotulo), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .cartoes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seta,
+  .botao {
+    transition: none;
+  }
+}
