@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, HandPlatter, X } from "lucide-react";
+import { Check, HandPlatter, MessageSquareText, X } from "lucide-react";
 import { IconeMarca } from "./IconeMarca";
 import {
   estaAtrasado,
@@ -72,6 +72,12 @@ export function CartaoPedido({ pedido, agora, tempoMaxMin, onAcao }: Props) {
       )}
 
       <p className={styles.itens}>{resumoItens(pedido.itens)}</p>
+      {pedido.observacao && (
+        <p className={styles.observacao} data-testid="observacao">
+          <MessageSquareText aria-hidden="true" size={20} />
+          <span>{pedido.observacao}</span>
+        </p>
+      )}
       <p className={styles.total}>Total: {totalEspetinhos(pedido.itens)}</p>
 
       {falhou && (

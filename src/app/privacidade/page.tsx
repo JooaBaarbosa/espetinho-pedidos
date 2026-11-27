@@ -18,7 +18,7 @@ export default function Privacidade() {
 
         <h2>O que guardamos</h2>
         <p>
-          Este app guarda o nome do cliente e os itens de cada pedido. Usamos esses dados só para o
+          Este app guarda o nome do cliente, os itens e as observações de cada pedido. Usamos esses dados só para o
           controle interno do carrinho Brasamiga: saber o que está em preparo, o que está pronto e o
           que já foi entregue.
         </p>

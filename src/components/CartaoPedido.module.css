@@ -75,6 +75,35 @@
   line-height: 1.35;
 }
 
+.observacao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--papel-escuro);
+  border-left: 4px solid var(--cobre);
+  border-radius: 0.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.observacao svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.observacao span {
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.atrasado .observacao {
+  background: rgb(0 0 0 / 0.18);
+  color: var(--papel);
+}
+
 .total {
   margin: 0;
   color: var(--cor-auxiliar);

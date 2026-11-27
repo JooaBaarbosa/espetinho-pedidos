@@ -31,6 +31,11 @@ export function Finalizados({ pedidos }: { pedidos: Pedido[] }) {
                 {tempoTotal(p)}
               </span>
             </div>
+            {p.observacao && (
+              <p className={styles.observacao} data-testid="observacao-finalizado">
+                {p.observacao}
+              </p>
+            )}
           </li>
         );
       })}
