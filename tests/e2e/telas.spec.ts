@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { inicioDoDiaServico } from "../../src/lib/regras";
 import { cartao, entrar, noBanco, reiniciarBanco } from "./apoio";
 
 /**
@@ -9,6 +10,9 @@ import { cartao, entrar, noBanco, reiniciarBanco } from "./apoio";
 const LARGURAS = [
   { nome: "390", width: 390, height: 844 },
   { nome: "768", width: 768, height: 1024 },
+  // 900 e 1000: em volta do ponto em que o topo passa a ter uma linha só.
+  { nome: "900", width: 900, height: 768 },
+  { nome: "1000", width: 1000, height: 768 },
   { nome: "1024", width: 1024, height: 768 },
 ];
 
@@ -58,16 +62,38 @@ async function capturar(page: Page, nome: string) {
   await page.screenshot({ path: `${PASTA}/${nome}.png`, fullPage: true });
 }
 
+/** Minutos de atraso esperados no cartão do João (definidos no `beforeEach`). */
+let atrasoJoao = 5;
+
 test.beforeEach(async () => {
+  test.setTimeout(180_000);
   await reiniciarBanco();
-  // Pedidos de demonstração: um anotado há 20 min (passa do padrão de 15), um há 2 min
-  // e um já entregue, para o resumo do dia ter números e sabores.
+  // Pedidos de demonstração, todos dentro do dia de serviço atual (que vira às 05:00):
+  // João anotado há até 20 min e atrasado, Maria há até 2 min e no prazo, e Pedro já
+  // entregue, para o resumo do dia ter números e sabores. Normalmente João tem 20 min com
+  // o tempo máximo padrão de 15 (atrasado 5 min). Logo depois da virada os tempos encolhem
+  // para caber no dia, e o tempo máximo baixa junto para o João continuar atrasado.
+  let decorridoMin = (Date.now() - inicioDoDiaServico(new Date()).getTime()) / 60_000;
+  if (decorridoMin < 2.1) {
+    // Na virada exata ninguém pode estar atrasado: espera o dia ter 2 minutos.
+    await new Promise((r) => setTimeout(r, (2.1 - decorridoMin) * 60_000));
+    decorridoMin = 2.1;
+  }
+  const joaoMin = Math.min(20, Math.floor(decorridoMin));
+  const tempoMax = joaoMin >= 6 ? joaoMin - 5 : 1;
+  atrasoJoao = joaoMin - tempoMax;
+  const mariaMin = tempoMax >= 3 ? 2 : 0;
+  const pedroMin = Math.min(10, joaoMin);
+  const antes = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+  await noBanco("UPDATE config SET tempo_max_min = $1", [tempoMax]);
+  await noBanco(
+    `INSERT INTO pedidos (id, cliente, criado_em, status, pronto_em, finalizado_em) VALUES
+      ('00000000-0000-4000-8000-000000000001', 'João', $1, 'preparacao', null, null),
+      ('00000000-0000-4000-8000-000000000002', 'Maria Eduarda', $2, 'preparacao', null, null),
+      ('00000000-0000-4000-8000-000000000003', 'Pedro', $3, 'entregue', $4, $5)`,
+    [antes(joaoMin), antes(mariaMin), antes(pedroMin), antes(pedroMin * 0.6), antes(pedroMin * 0.4)],
+  );
   await noBanco(`
-    INSERT INTO pedidos (id, cliente, criado_em, status, pronto_em, finalizado_em) VALUES
-      ('00000000-0000-4000-8000-000000000001', 'João', now() - interval '20 minutes', 'preparacao', null, null),
-      ('00000000-0000-4000-8000-000000000002', 'Maria Eduarda', now() - interval '2 minutes', 'preparacao', null, null),
-      ('00000000-0000-4000-8000-000000000003', 'Pedro', now() - interval '10 minutes', 'entregue',
-        now() - interval '6 minutes', now() - interval '4 minutes');
     INSERT INTO itens_pedido (pedido_id, sabor_id, nome_sabor, quantidade) VALUES
       ('00000000-0000-4000-8000-000000000001', 1, 'Carne', 3),
       ('00000000-0000-4000-8000-000000000001', 7, 'Coração', 2),
@@ -100,7 +126,7 @@ for (const { nome, width, height } of LARGURAS) {
     await expect(page.getByRole("heading", { name: "PEDIDOS" })).toBeInViewport();
     const joao = cartao(page, "preparacao", "JOÃO");
     const maria = cartao(page, "preparacao", "MARIA EDUARDA");
-    await expect(joao).toContainText("ATRASADO 5 MIN");
+    await expect(joao).toContainText(`ATRASADO ${atrasoJoao} MIN`);
     await expect(joao.getByTestId("observacao")).toHaveText(OBSERVACAO_LONGA);
     await expect(maria.getByTestId("observacao")).toHaveText(OBSERVACAO_DUAS_LINHAS);
 

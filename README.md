@@ -38,7 +38,7 @@ docker compose rm -sf app-e2e    # derruba o app; na próxima rodada ele é migr
 - O serviço `e2e` usa a imagem `mcr.microsoft.com/playwright:v1.65.1-noble` e divide a rede do `app-e2e`: o app fica em `http://localhost:3000`, que o navegador trata como contexto seguro (igual ao https de produção).
 - Com o `app-e2e` já no ar, `docker compose run --rm e2e` reaproveita o build anterior. Depois de mudar o código, derrube o `app-e2e` antes de rodar de novo.
 - Cada teste reinicia o banco (`tests/e2e/apoio.ts`): apaga os pedidos e volta sabores e configuração ao seed.
-- `tests/e2e/telas.spec.ts` salva capturas do painel (com um cartão atrasado e observações), do novo pedido, do resumo do dia (com dados e vazio), da entrada e das configurações em 390 px, 768 px e 1024 px em `test-results/screenshots/` (fora do git), com pedidos de demonstração. Também confere que nenhuma tela rola na horizontal e que nenhum texto do topo, dos cartões, do novo pedido ou do resumo sai cortado.
+- `tests/e2e/telas.spec.ts` salva capturas do painel (com um cartão atrasado e observações), do novo pedido, do resumo do dia (com dados e vazio), da entrada e das configurações em 390 px, 768 px, 900 px, 1000 px e 1024 px em `test-results/screenshots/` (fora do git), com pedidos de demonstração. Também confere que nenhuma tela rola na horizontal e que nenhum texto do topo, dos cartões, do novo pedido ou do resumo sai cortado.
 - No CI (`.github/workflows/ci.yml`) não há `BASE_URL`: o próprio Playwright sobe o app com `webServer`.
 
 ## Publicação
