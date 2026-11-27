@@ -108,6 +108,8 @@ Painel que abre sobre a tela (folha inferior no celular, lateral no tablet):
 Aba com os entregues e cancelados de hoje, do mais recente para o mais antigo, mostrando
 o tempo total (anotação até a entrega ou o cancelamento). Sem ações nesta versão.
 
+> Atualização: o dia de serviço vira às 05:00 de São Paulo, não à meia-noite. Ver `2026-11-27-observacao-resumo-virada-design.md`.
+
 ### 3.6 Configurações
 
 - Sabores: adicionar, renomear, desativar ou reativar e mudar a ordem (setas acima/abaixo).
@@ -204,6 +206,8 @@ Os preços do cardápio não entram na v1 (ver seção 13).
 - `minutosDecorridos(criadoEm, agora)` e `estaAtrasado(pedido, agora, tempoMaxMin)`:
   atrasado só em `preparacao`/`espera` e quando decorrido > tempo máximo.
 - `contadores(pedidos, agora)`: ativos por status + finalizados no dia de São Paulo.
+  (Atualização: o dia de serviço vira às 05:00 de São Paulo, não à meia-noite. Ver
+  `2026-11-27-observacao-resumo-virada-design.md`.)
 - `validarNovoPedido`: nome com trim 1..40, ≥ 1 item, quantidades 1..50, sem sabor repetido,
   sabores existentes e ativos.
 
@@ -297,3 +301,5 @@ espetinho-pedidos/
 Preços (existem no cardápio, mas o app não calcula valor), caixa ou pagamento; editar um pedido já anotado (cancela e anota de novo);
 desfazer uma entrega; relatórios de dias anteriores; som e notificação push no atraso;
 impressão de comanda; vários carrinhos ou usuários com permissões diferentes.
+
+> Atualização: a observação no pedido e o resumo do dia (com dias anteriores) entraram depois da v1, e o dia de serviço passou a virar às 05:00. Ver `2026-11-27-observacao-resumo-virada-design.md`.

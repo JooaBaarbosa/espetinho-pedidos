@@ -48,7 +48,12 @@ export function contador(page: Page, rotulo: string) {
     .getByText(/^\d+$/);
 }
 
-export async function anotar(page: Page, cliente: string, itens: Record<string, number>): Promise<void> {
+export async function anotar(
+  page: Page,
+  cliente: string,
+  itens: Record<string, number>,
+  observacao?: string,
+): Promise<void> {
   await page.getByRole("button", { name: "Novo pedido" }).click();
   const dialogo = page.getByRole("dialog", { name: "Novo pedido" });
   await dialogo.getByLabel("Nome do cliente").fill(cliente);
@@ -58,6 +63,7 @@ export async function anotar(page: Page, cliente: string, itens: Record<string, 
       await dialogo.getByRole("button", { name: `Aumentar ${sabor}`, exact: true }).click();
     }
   }
+  if (observacao) await dialogo.getByLabel("Observação (opcional)").fill(observacao);
   await dialogo.getByRole("button", { name: "Anotar" }).click();
   await expect(dialogo).toBeHidden();
 }

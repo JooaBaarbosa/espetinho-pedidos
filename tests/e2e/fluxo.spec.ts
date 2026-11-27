@@ -71,3 +71,45 @@ test("anota, avança, entrega, atrasa e cancela pedidos", async ({ page }) => {
     await expect(contador(page, "Preparação")).toHaveText("0");
   });
 });
+
+test("anota com observação, entrega e confere o resumo do dia", async ({ page }) => {
+  await entrar(page);
+
+  await test.step("a observação aparece no cartão", async () => {
+    await anotar(page, "Bia", { Carne: 2 }, "sem cebola");
+    const bia = cartao(page, "preparacao", "BIA");
+    await expect(bia.getByTestId("observacao")).toHaveText("sem cebola");
+  });
+
+  await test.step("Pronto e Entregue levam a observação aos finalizados", async () => {
+    await cartao(page, "preparacao", "BIA").getByRole("button", { name: "Pronto" }).click();
+    await cartao(page, "espera", "BIA").getByRole("button", { name: "Entregue" }).click();
+    await expect(contador(page, "Entregue")).toHaveText("1");
+    const finalizado = page.locator("#secao-finalizados").getByRole("listitem").filter({ hasText: "BIA" });
+    await expect(finalizado.getByTestId("observacao-finalizado")).toHaveText("sem cebola");
+  });
+
+  await test.step("o resumo do dia conta o pedido entregue e a Carne", async () => {
+    await page.getByRole("link", { name: "Resumo do dia" }).click();
+    await expect(page).toHaveURL(/\/resumo$/);
+    await expect(page.getByRole("heading", { name: "RESUMO DO DIA" })).toBeVisible();
+    const numeros = page.getByRole("list", { name: "Números do dia" });
+    const numero = (rotulo: string) =>
+      numeros.getByRole("listitem").filter({ hasText: rotulo }).getByText(/^\d+$/);
+    await expect(numero("Pedidos anotados")).toHaveText("1");
+    await expect(numero("Entregues")).toHaveText("1");
+    await expect(numero("Cancelados")).toHaveText("0");
+    await expect(numero("Espetinhos vendidos")).toHaveText("2");
+    const carne = page
+      .getByRole("list", { name: "Vendidos por sabor" })
+      .getByRole("listitem")
+      .filter({ hasText: "Carne" });
+    await expect(carne.getByText(/^\d+$/)).toHaveText("2");
+  });
+
+  await test.step("o dia anterior aparece vazio", async () => {
+    await page.getByRole("button", { name: "Dia anterior" }).click();
+    await expect(page).toHaveURL(/\/resumo\?dia=\d{4}-\d{2}-\d{2}$/);
+    await expect(page.getByText("Nenhum pedido neste dia")).toBeVisible();
+  });
+});
