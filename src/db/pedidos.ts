@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, or } from 'drizzle-orm'
-import { contarPedidos, inicioDoDiaSP, proximoStatus, type NovoPedido } from '@/lib/regras'
+import { contarPedidos, inicioDoDiaServico, proximoStatus, type NovoPedido } from '@/lib/regras'
 import type { Acao, Pedido, PainelResposta } from '@/lib/tipos'
 import type { Db } from '.'
 import { lerConfig } from './config'
@@ -48,7 +48,7 @@ export async function listarPainel(db: Db, agora: Date): Promise<PainelResposta>
       .where(
         and(
           or(eq(pedidos.status, 'entregue'), eq(pedidos.status, 'cancelado')),
-          gte(pedidos.finalizadoEm, inicioDoDiaSP(agora)),
+          gte(pedidos.finalizadoEm, inicioDoDiaServico(agora)),
         ),
       )
       .orderBy(desc(pedidos.finalizadoEm)),

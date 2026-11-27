@@ -3,7 +3,11 @@ import {
   contarPedidos,
   estaAtrasado,
   formatarCronometro,
-  inicioDoDiaSP,
+  diaDeServico,
+  diaValido,
+  inicioDoDiaServico,
+  intervaloDoDia,
+  somarDias,
   minutosAtraso,
   msDecorridos,
   novoPedidoSchema,
@@ -69,12 +73,40 @@ describe('formatarCronometro', () => {
   })
 })
 
-describe('inicioDoDiaSP', () => {
-  it('23:30 em SP ainda e o dia anterior', () => {
-    expect(inicioDoDiaSP(new Date('2026-11-25T02:30:00Z')).toISOString()).toBe('2026-11-24T03:00:00.000Z')
+describe('dia de servico (virada as 05:00)', () => {
+  it('diaDeServico respeita a virada das 05:00 em SP', () => {
+    expect(diaDeServico(new Date('2026-11-28T07:59:00Z'))).toBe('2026-11-27')
+    expect(diaDeServico(new Date('2026-11-28T08:00:00Z'))).toBe('2026-11-28')
+    expect(diaDeServico(new Date('2026-11-28T02:30:00Z'))).toBe('2026-11-27')
   })
-  it('meia-noite em SP inicia o novo dia', () => {
-    expect(inicioDoDiaSP(new Date('2026-11-25T03:00:00Z')).toISOString()).toBe('2026-11-25T03:00:00.000Z')
+  it('diaDeServico volta para o ano anterior antes das 05:00 de 01/01', () => {
+    expect(diaDeServico(new Date('2027-01-01T06:00:00Z'))).toBe('2026-12-31')
+  })
+  it('intervaloDoDia vai de 05:00 a 05:00 do dia seguinte', () => {
+    const { inicio, fim } = intervaloDoDia('2026-11-27')
+    expect(inicio.toISOString()).toBe('2026-11-27T08:00:00.000Z')
+    expect(fim.toISOString()).toBe('2026-11-28T08:00:00.000Z')
+  })
+  it('inicioDoDiaServico devolve as 05:00 do dia de servico', () => {
+    expect(inicioDoDiaServico(new Date('2026-11-28T07:59:00Z')).toISOString()).toBe('2026-11-27T08:00:00.000Z')
+    expect(inicioDoDiaServico(new Date('2026-11-28T08:00:00Z')).toISOString()).toBe('2026-11-28T08:00:00.000Z')
+  })
+})
+
+describe('somarDias', () => {
+  it('atravessa fim de mes, ano bissexto e ano', () => {
+    expect(somarDias('2026-03-01', -1)).toBe('2026-02-28')
+    expect(somarDias('2028-03-01', -1)).toBe('2028-02-29')
+    expect(somarDias('2026-12-31', 1)).toBe('2027-01-01')
+  })
+})
+
+describe('diaValido', () => {
+  it('aceita datas reais e recusa o resto', () => {
+    expect(diaValido('2026-11-27')).toBe(true)
+    expect(diaValido('2026-02-30')).toBe(false)
+    expect(diaValido('27/11/2026')).toBe(false)
+    expect(diaValido('')).toBe(false)
   })
 })
 
