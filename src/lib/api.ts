@@ -1,5 +1,5 @@
 import type { NovoPedido } from "./regras";
-import type { Acao, PainelResposta, Pedido, Sabor } from "./tipos";
+import type { Acao, PainelResposta, Pedido, ResumoDia, Sabor } from "./tipos";
 
 /** A sessão do aparelho acabou (qualquer 401 da API). */
 export class SessaoExpirada extends Error {
@@ -68,6 +68,13 @@ export async function buscarPainel(): Promise<PainelResposta> {
   const res = await requisitar("/api/pedidos");
   if (!res.ok) throw await erroDe(res);
   return (await res.json()) as PainelResposta;
+}
+
+/** Resumo do dia de serviço `dia` (AAAA-MM-DD); sem argumento, o dia atual. */
+export async function buscarResumo(dia?: string): Promise<ResumoDia> {
+  const res = await requisitar(dia === undefined ? "/api/resumo" : `/api/resumo?dia=${encodeURIComponent(dia)}`);
+  if (!res.ok) throw await erroDe(res);
+  return (await res.json()) as ResumoDia;
 }
 
 /** Sabores ativos, na ordem de exibição. */
