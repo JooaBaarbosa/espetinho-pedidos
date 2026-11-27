@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Rodape } from "@/components/Rodape";
 import { ResumoDia } from "@/components/ResumoDia";
-import styles from "../configuracoes/configuracoes.module.css";
+import styles from "../pagina-interna.module.css";
 
 function Conteudo() {
   const router = useRouter();

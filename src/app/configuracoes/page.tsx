@@ -18,6 +18,7 @@ import {
 } from "@/lib/api";
 import type { Sabor } from "@/lib/tipos";
 import styles from "./configuracoes.module.css";
+import pagina from "../pagina-interna.module.css";
 
 export default function PaginaConfiguracoes() {
   const router = useRouter();
@@ -73,9 +74,9 @@ export default function PaginaConfiguracoes() {
   }
 
   return (
-    <div className={styles.pagina}>
-      <main className={styles.principal}>
-        <Link href="/" className={styles.voltar}>
+    <div className={pagina.pagina}>
+      <main className={pagina.principal}>
+        <Link href="/" className={pagina.voltar}>
           <ArrowLeft aria-hidden="true" size={20} />
           Voltar ao painel
         </Link>
