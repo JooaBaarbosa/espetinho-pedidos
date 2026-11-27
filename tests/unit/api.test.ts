@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buscarConfig,
   buscarPainel,
+  buscarResumo,
   buscarSabores,
   buscarTodosSabores,
   criarSabor,
@@ -217,5 +218,19 @@ describe("api", () => {
     await sair();
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/sair");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
+  });
+
+  it("buscarResumo com dia chama /api/resumo?dia=", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(resposta(200, { dia: "2026-11-27" }));
+    vi.stubGlobal("fetch", fetchMock);
+    await buscarResumo("2026-11-27");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/resumo?dia=2026-11-27");
+  });
+
+  it("buscarResumo sem argumento chama /api/resumo", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(resposta(200, { dia: "2026-11-27" }));
+    vi.stubGlobal("fetch", fetchMock);
+    await buscarResumo();
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/resumo");
   });
 });

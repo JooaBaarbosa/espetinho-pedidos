@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
-import type { Pedido, PainelResposta, Sabor } from '@/lib/tipos'
+import type { Pedido, PainelResposta, ResumoDia, Sabor } from '@/lib/tipos'
 
 process.env.DATABASE_URL = process.env.DATABASE_URL_TEST
 
@@ -9,6 +9,7 @@ const acaoRota = await import('@/app/api/pedidos/[id]/[acao]/route')
 const saboresRota = await import('@/app/api/sabores/route')
 const saborRota = await import('@/app/api/sabores/[id]/route')
 const configRota = await import('@/app/api/config/route')
+const resumoRota = await import('@/app/api/resumo/route')
 const { tratarErro } = await import('@/app/api/responder')
 
 function req(metodo: string, corpo?: unknown, url = 'http://t/api') {
@@ -187,5 +188,29 @@ describe('tratarErro', () => {
     expect(await r.json()).toEqual({ erro: 'Erro inesperado' })
     expect(espiao).toHaveBeenCalledOnce()
     espiao.mockRestore()
+  })
+})
+
+describe('resumo', () => {
+  it('sem dia usa o dia de serviço atual e responde sem cache', async () => {
+    const res = await resumoRota.GET(req('GET', undefined, 'http://t/api/resumo'))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    const resumo: ResumoDia = await res.json()
+    expect(resumo.dia).toBe(resumo.hoje)
+    expect(resumo.anotados).toBe(0)
+  })
+
+  it('dia válido é devolvido no corpo', async () => {
+    const res = await resumoRota.GET(req('GET', undefined, 'http://t/api/resumo?dia=2026-11-20'))
+    expect(((await res.json()) as ResumoDia).dia).toBe('2026-11-20')
+  })
+
+  it('dia inexistente ou malformado responde 400', async () => {
+    for (const dia of ['2026-02-30', 'ontem', '']) {
+      const res = await resumoRota.GET(req('GET', undefined, `http://t/api/resumo?dia=${dia}`))
+      expect(res.status).toBe(400)
+      expect(await res.json()).toEqual({ erro: 'Data inválida' })
+    }
   })
 })
