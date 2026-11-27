@@ -15,6 +15,13 @@
       "when": 1795534138493,
       "tag": "0001_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795792131050,
+      "tag": "0002_tricky_wrecker",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,7 @@ export const pedidos = pgTable(
     criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
     prontoEm: timestamp('pronto_em', { withTimezone: true }),
     finalizadoEm: timestamp('finalizado_em', { withTimezone: true }),
+    observacao: text('observacao'),
   },
   (t) => [index('pedidos_status_criado_idx').on(t.status, t.criadoEm)],
 )

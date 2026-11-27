@@ -117,6 +117,7 @@ const pedido = (status: Pedido['status']): Pedido => ({
   criadoEm: criado,
   prontoEm: null,
   finalizadoEm: null,
+  observacao: null,
   itens: [],
 })
 
@@ -167,6 +168,27 @@ describe('novoPedidoSchema', () => {
       { saborId: 1, quantidade: 2 },
     ]
     expect(msgs({ ...base, itens })).toContain('Sabor repetido no pedido')
+  })
+  describe('observacao', () => {
+    it('apara os espacos', () => {
+      expect(novoPedidoSchema.parse({ ...base, observacao: '  sem cebola  ' }).observacao).toBe('sem cebola')
+    })
+    it('so espacos vira null', () => {
+      expect(novoPedidoSchema.parse({ ...base, observacao: '   ' }).observacao).toBeNull()
+    })
+    it('ausente ou null vira null', () => {
+      expect(novoPedidoSchema.parse(base).observacao).toBeNull()
+      expect(novoPedidoSchema.parse({ ...base, observacao: null }).observacao).toBeNull()
+    })
+    it('140 caracteres passa e 141 falha', () => {
+      expect(novoPedidoSchema.safeParse({ ...base, observacao: 'a'.repeat(140) }).success).toBe(true)
+      expect(msgs({ ...base, observacao: 'a'.repeat(141) })).toContain('Observação com no máximo 140 caracteres')
+    })
+    it('mantem a quebra de linha', () => {
+      expect(novoPedidoSchema.parse({ ...base, observacao: 'sem cebola\nbem passado' }).observacao).toBe(
+        'sem cebola\nbem passado',
+      )
+    })
   })
   it('id nao uuid falha', () => {
     expect(msgs({ ...base, id: 'abc' })).toContain('Identificador do pedido inválido')

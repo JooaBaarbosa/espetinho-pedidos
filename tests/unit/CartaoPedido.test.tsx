@@ -14,6 +14,7 @@ function pedido(msAtras: number, status: Pedido["status"] = "preparacao"): Pedid
     criadoEm: new Date(AGORA.getTime() - msAtras).toISOString(),
     prontoEm: null,
     finalizadoEm: null,
+    observacao: null,
     itens: [
       { saborId: 1, nomeSabor: "Carne", quantidade: 2 },
       { saborId: 2, nomeSabor: "Frango", quantidade: 1 },

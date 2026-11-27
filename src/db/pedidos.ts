@@ -29,6 +29,7 @@ async function montar(db: Db, linhas: LinhaPedido[]): Promise<Pedido[]> {
     criadoEm: l.criadoEm.toISOString(),
     prontoEm: l.prontoEm?.toISOString() ?? null,
     finalizadoEm: l.finalizadoEm?.toISOString() ?? null,
+    observacao: l.observacao,
     itens: itens
       .filter((i) => i.pedidoId === l.id)
       .map((i) => ({ saborId: i.saborId, nomeSabor: i.nomeSabor, quantidade: i.quantidade })),
@@ -92,7 +93,7 @@ export async function criarPedido(
   const criado = await db.transaction(async (tx) => {
     const inseridos = await tx
       .insert(pedidos)
-      .values({ id: input.id, cliente: input.cliente, criadoEm: agora })
+      .values({ id: input.id, cliente: input.cliente, observacao: input.observacao, criadoEm: agora })
       .onConflictDoNothing({ target: pedidos.id })
       .returning({ id: pedidos.id })
     if (inseridos.length === 0) return false

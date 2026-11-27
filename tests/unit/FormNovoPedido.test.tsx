@@ -98,6 +98,7 @@ describe("FormNovoPedido", () => {
     expect(enviar).toHaveBeenCalledWith({
       id: expect.stringMatching(/^[0-9a-f-]{36}$/),
       cliente: "João",
+      observacao: null,
       itens: [
         { saborId: 1, quantidade: 3 },
         { saborId: 2, quantidade: 1 },

@@ -20,6 +20,7 @@ async function novo(agora: Date = AGORA, cliente = 'João') {
   const r = await criarPedido(db, {
     id,
     cliente,
+    observacao: null,
     itens: [
       { saborId: carne, quantidade: 2 },
       { saborId: frango, quantidade: 1 },
@@ -49,9 +50,21 @@ describe('criarPedido', () => {
     ])
   })
 
+  it('grava a observação e o painel devolve a mesma, ou null sem ela', async () => {
+    const { carne } = await ids()
+    const itens = [{ saborId: carne, quantidade: 1 }]
+    const com = await criarPedido(db, { id: randomUUID(), cliente: 'Obs', observacao: 'sem cebola\nbem passado', itens })
+    const sem = await criarPedido(db, { id: randomUUID(), cliente: 'Sem', observacao: null, itens })
+    expect(com.pedido.observacao).toBe('sem cebola\nbem passado')
+    expect(sem.pedido.observacao).toBeNull()
+    const painel = await listarPainel(db, AGORA)
+    expect(painel.ativos.find((p) => p.id === com.pedido.id)?.observacao).toBe('sem cebola\nbem passado')
+    expect(painel.ativos.find((p) => p.id === sem.pedido.id)?.observacao).toBeNull()
+  })
+
   it('reenvio de pedido já criado devolve o pedido mesmo com sabor desativado no meio tempo', async () => {
     const { carne } = await ids()
-    const entrada = { id: randomUUID(), cliente: 'Bia', itens: [{ saborId: carne, quantidade: 3 }] }
+    const entrada = { id: randomUUID(), cliente: 'Bia', observacao: null, itens: [{ saborId: carne, quantidade: 3 }] }
     await criarPedido(db, entrada)
     await editarSabor(db, carne, { ativo: false })
     const reenvio = await criarPedido(db, entrada)
@@ -62,7 +75,7 @@ describe('criarPedido', () => {
 
   it('é idempotente pelo id', async () => {
     const { carne } = await ids()
-    const entrada = { id: randomUUID(), cliente: 'Ana', itens: [{ saborId: carne, quantidade: 1 }] }
+    const entrada = { id: randomUUID(), cliente: 'Ana', observacao: null, itens: [{ saborId: carne, quantidade: 1 }] }
     const a = await criarPedido(db, entrada)
     const b = await criarPedido(db, entrada)
     expect(a.criado).toBe(true)
@@ -77,10 +90,10 @@ describe('criarPedido', () => {
     const { carne } = await ids()
     await editarSabor(db, carne, { ativo: false })
     await expect(
-      criarPedido(db, { id: randomUUID(), cliente: 'Ana', itens: [{ saborId: carne, quantidade: 1 }] }),
+      criarPedido(db, { id: randomUUID(), cliente: 'Ana', observacao: null, itens: [{ saborId: carne, quantidade: 1 }] }),
     ).rejects.toThrow(ErroValidacao)
     await expect(
-      criarPedido(db, { id: randomUUID(), cliente: 'Ana', itens: [{ saborId: 99999, quantidade: 1 }] }),
+      criarPedido(db, { id: randomUUID(), cliente: 'Ana', observacao: null, itens: [{ saborId: 99999, quantidade: 1 }] }),
     ).rejects.toThrow('Sabor indisponível')
   })
 })

@@ -85,7 +85,7 @@ export function FormNovoPedido({ sabores, enviar, onConcluido, onFechar, onRecar
     setErro(null);
     setOferecerAtualizar(false);
     try {
-      await enviar({ id, cliente: nome, itens });
+      await enviar({ id, cliente: nome, observacao: null, itens });
     } catch (e) {
       // Recusa do servidor (< 500) traz a própria mensagem; rede, tempo limite e 5xx não.
       const recusa = e instanceof ErroApi && e.status < 500;
