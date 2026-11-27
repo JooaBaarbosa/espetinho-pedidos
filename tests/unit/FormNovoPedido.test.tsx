@@ -216,6 +216,61 @@ describe("FormNovoPedido", () => {
     expect(onFechar).toHaveBeenCalledTimes(3);
   });
 
+  it("campo de observação: rótulo, exemplo, limite 140 e contador", async () => {
+    const u = userEvent.setup();
+    montar();
+    const campo = screen.getByLabelText("Observação (opcional)");
+    expect(campo).toHaveAttribute("placeholder", "Ex.: sem cebola, bem passado");
+    expect(campo).toHaveAttribute("maxlength", "140");
+    expect(screen.getByText("0/140")).toBeInTheDocument();
+    await u.type(campo, "sem cebola");
+    expect(screen.getByText("10/140")).toBeInTheDocument();
+  });
+
+  it("envia a observação digitada, sem espaços nas pontas", async () => {
+    const u = userEvent.setup();
+    const { enviar } = montar();
+    await u.type(screen.getByLabelText("Nome do cliente"), "João");
+    await u.click(screen.getByRole("checkbox", { name: "Carne" }));
+    await u.type(screen.getByLabelText("Observação (opcional)"), "  sem cebola  ");
+    await u.click(screen.getByRole("button", { name: "Anotar" }));
+    expect(enviar).toHaveBeenCalledWith(expect.objectContaining({ observacao: "sem cebola" }));
+  });
+
+  it("observação só com espaços é enviada como null", async () => {
+    const u = userEvent.setup();
+    const { enviar } = montar();
+    await u.type(screen.getByLabelText("Nome do cliente"), "João");
+    await u.click(screen.getByRole("checkbox", { name: "Carne" }));
+    await u.type(screen.getByLabelText("Observação (opcional)"), "   ");
+    await u.click(screen.getByRole("button", { name: "Anotar" }));
+    expect(enviar).toHaveBeenCalledWith(expect.objectContaining({ observacao: null }));
+  });
+
+  it("a observação é mantida em Tentar de novo e limpa após o sucesso", async () => {
+    const u = userEvent.setup();
+    const enviar = vi.fn().mockRejectedValueOnce(new Error("rede")).mockResolvedValue({});
+    const { onConcluido } = montar(enviar);
+    await u.type(screen.getByLabelText("Nome do cliente"), "João");
+    await u.click(screen.getByRole("checkbox", { name: "Carne" }));
+    await u.type(screen.getByLabelText("Observação (opcional)"), "bem passado");
+    await u.click(screen.getByRole("button", { name: "Anotar" }));
+    await screen.findByText("Não foi possível anotar. Verifique a conexão.");
+    expect(screen.getByLabelText("Observação (opcional)")).toHaveValue("bem passado");
+    await u.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    await waitFor(() => expect(onConcluido).toHaveBeenCalledTimes(1));
+    expect(enviar.mock.calls[1]?.[0].observacao).toBe("bem passado");
+    expect(screen.getByLabelText("Observação (opcional)")).toHaveValue("");
+  });
+
+  it("toque no fundo não fecha quando só a observação foi digitada", async () => {
+    const u = userEvent.setup();
+    const { onFechar } = montar();
+    await u.type(screen.getByLabelText("Observação (opcional)"), "x");
+    await u.click(screen.getByRole("dialog").parentElement as HTMLElement);
+    expect(onFechar).not.toHaveBeenCalled();
+  });
+
   it("Esc fecha e o campo de nome limita 40 caracteres", async () => {
     const u = userEvent.setup();
     const { onFechar } = montar();

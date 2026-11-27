@@ -98,4 +98,22 @@ describe("CartaoPedido", () => {
     expect(screen.getByRole("button", { name: "Pronto" })).toBeInTheDocument();
     expect(onAcao).not.toHaveBeenCalled();
   });
+
+  it("mostra a observação com as duas linhas preservadas", () => {
+    const p = { ...pedido(10 * 60_000), observacao: "sem cebola\nbem passado" };
+    render(<CartaoPedido pedido={p} agora={AGORA} tempoMaxMin={15} onAcao={vi.fn()} />);
+    expect(screen.getByTestId("observacao").textContent).toBe("sem cebola\nbem passado");
+  });
+
+  it("sem observação não renderiza o bloco", () => {
+    render(<CartaoPedido pedido={pedido(10 * 60_000)} agora={AGORA} tempoMaxMin={15} onAcao={vi.fn()} />);
+    expect(screen.queryByTestId("observacao")).not.toBeInTheDocument();
+  });
+
+  it("no cartão atrasado a observação continua presente", () => {
+    const p = { ...pedido(20 * 60_000), observacao: "sem cebola" };
+    render(<CartaoPedido pedido={p} agora={AGORA} tempoMaxMin={15} onAcao={vi.fn()} />);
+    expect(screen.getByText("ATRASADO 5 MIN")).toBeInTheDocument();
+    expect(screen.getByTestId("observacao")).toHaveTextContent("sem cebola");
+  });
 });

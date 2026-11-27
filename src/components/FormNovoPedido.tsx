@@ -24,6 +24,7 @@ const AVISO_CONEXAO = "Não foi possível anotar. Verifique a conexão.";
 export function FormNovoPedido({ sabores, enviar, onConcluido, onFechar, onRecarregarSabores }: Props) {
   const [id, setId] = useState(gerarId);
   const [cliente, setCliente] = useState("");
+  const [observacao, setObservacao] = useState("");
   const [quantidades, setQuantidades] = useState<Record<number, number>>({});
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export function FormNovoPedido({ sabores, enviar, onConcluido, onFechar, onRecar
 
   /** Toque fora só fecha se não há nada digitado para perder. */
   function aoTocarFundo() {
-    if (cliente === "" && itens.length === 0) fechar();
+    if (cliente === "" && observacao === "" && itens.length === 0) fechar();
   }
 
   function atualizarSabores() {
@@ -85,7 +86,7 @@ export function FormNovoPedido({ sabores, enviar, onConcluido, onFechar, onRecar
     setErro(null);
     setOferecerAtualizar(false);
     try {
-      await enviar({ id, cliente: nome, observacao: null, itens });
+      await enviar({ id, cliente: nome, observacao: observacao.trim() === "" ? null : observacao.trim(), itens });
     } catch (e) {
       // Recusa do servidor (< 500) traz a própria mensagem; rede, tempo limite e 5xx não.
       const recusa = e instanceof ErroApi && e.status < 500;
@@ -98,6 +99,7 @@ export function FormNovoPedido({ sabores, enviar, onConcluido, onFechar, onRecar
     }
     setId(gerarId());
     setCliente("");
+    setObservacao("");
     setQuantidades({});
     onConcluido();
   }
@@ -168,6 +170,22 @@ export function FormNovoPedido({ sabores, enviar, onConcluido, onFechar, onRecar
                 })}
               </ul>
             </fieldset>
+
+            <div className={styles.observacao}>
+              <label htmlFor="observacao-pedido" className={styles.rotulo}>
+                Observação (opcional)
+              </label>
+              <textarea
+                id="observacao-pedido"
+                className={`${styles.campo} ${styles.areaTexto}`}
+                rows={2}
+                maxLength={140}
+                placeholder="Ex.: sem cebola, bem passado"
+                value={observacao}
+                onChange={(e) => setObservacao(e.target.value)}
+              />
+              <p className={styles.contador}>{observacao.length}/140</p>
+            </div>
           </div>
 
           <footer className={styles.rodape}>
