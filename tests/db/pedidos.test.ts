@@ -123,7 +123,7 @@ describe('aplicarAcao', () => {
 })
 
 describe('listarPainel e virada do dia', () => {
-  it('pedido de 23:50 segue ativo após meia-noite e entra nos finalizados de hoje', async () => {
+  it('pedido de 23:50 segue ativo após meia-noite e entra nos finalizados do mesmo dia de serviço', async () => {
     const { id } = await novo(new Date('2026-11-25T02:50:00Z'))
     const depois = new Date('2026-11-25T03:10:00Z')
     let painel = await listarPainel(db, depois)
@@ -135,13 +135,23 @@ describe('listarPainel e virada do dia', () => {
     expect(painel.finalizadosHoje.map((p) => p.id)).toEqual([id])
   })
 
-  it('pedido entregue antes da meia-noite de SP não aparece no dia seguinte', async () => {
-    const { id } = await novo(new Date('2026-11-25T02:50:00Z'))
-    await aplicarAcao(db, id, 'pronto', new Date('2026-11-25T02:55:00Z'))
-    await aplicarAcao(db, id, 'entregue', new Date('2026-11-25T02:59:00Z'))
-    const painel = await listarPainel(db, new Date('2026-11-25T03:10:00Z'))
-    expect(painel.finalizadosHoje).toHaveLength(0)
-    expect(painel.contadores.entregue).toBe(0)
+  it('pedido entregue às 04:30 de SP aparece até 04:59 e some depois da virada das 05:00', async () => {
+    const { id } = await novo(new Date('2026-11-28T07:00:00Z'))
+    await aplicarAcao(db, id, 'pronto', new Date('2026-11-28T07:20:00Z'))
+    await aplicarAcao(db, id, 'entregue', new Date('2026-11-28T07:30:00Z'))
+    const antes = await listarPainel(db, new Date('2026-11-28T07:50:00Z'))
+    expect(antes.finalizadosHoje.map((p) => p.id)).toEqual([id])
+    const depois = await listarPainel(db, new Date('2026-11-28T08:10:00Z'))
+    expect(depois.finalizadosHoje).toHaveLength(0)
+    expect(depois.contadores.entregue).toBe(0)
+  })
+
+  it('pedido anotado antes das 05:00 e entregue depois aparece no novo dia de serviço', async () => {
+    const { id } = await novo(new Date('2026-11-28T07:55:00Z'))
+    await aplicarAcao(db, id, 'pronto', new Date('2026-11-28T08:05:00Z'))
+    await aplicarAcao(db, id, 'entregue', new Date('2026-11-28T08:10:00Z'))
+    const painel = await listarPainel(db, new Date('2026-11-28T08:20:00Z'))
+    expect(painel.finalizadosHoje.map((p) => p.id)).toEqual([id])
   })
 
   it('ativos por criação asc e finalizados por finalização desc', async () => {

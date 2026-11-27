@@ -56,17 +56,51 @@ function offsetSP(instante: Date): number {
   return comoUtc - Math.floor(instante.getTime() / 1000) * 1000
 }
 
-/** Meia-noite local de Sao Paulo do dia de `agora`, como instante UTC. */
-export function inicioDoDiaSP(agora: Date): Date {
-  const [ano, mes, dia] = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_SP })
-    .format(agora)
-    .split('-')
-    .map(Number) as [number, number, number]
-  const meiaNoiteComoUtc = Date.UTC(ano, mes - 1, dia)
-  // Duas passadas cobrem mudancas de offset (horario de verao historico).
-  let inicio = meiaNoiteComoUtc - offsetSP(new Date(meiaNoiteComoUtc))
-  inicio = meiaNoiteComoUtc - offsetSP(new Date(inicio))
-  return new Date(inicio)
+/** Hora local de Sao Paulo em que o dia de servico vira. */
+export const HORA_VIRADA = 5
+
+const DIA_MS = 24 * 60 * 60 * 1000
+
+function paraDia(utcMs: number): string {
+  return new Date(utcMs).toISOString().slice(0, 10)
+}
+
+/** Dia de servico (AAAA-MM-DD) de `agora`: antes das 05:00 em SP ainda vale o dia anterior. */
+export function diaDeServico(agora: Date): string {
+  // O relogio de SP deslocado em HORA_VIRADA horas cai no dia de servico correto.
+  const deslocado = agora.getTime() + offsetSP(agora) - HORA_VIRADA * 3_600_000
+  return paraDia(deslocado)
+}
+
+/** Dia de servico `[05:00 do dia, 05:00 do dia seguinte)` como instantes UTC. */
+export function intervaloDoDia(dia: string): { inicio: Date; fim: Date } {
+  const [ano, mes, d] = dia.split('-').map(Number) as [number, number, number]
+  const viradaComoUtc = (extraDias: number) => {
+    const local = Date.UTC(ano, mes - 1, d + extraDias, HORA_VIRADA)
+    // Duas passadas cobrem mudancas de offset (horario de verao historico).
+    let instante = local - offsetSP(new Date(local))
+    instante = local - offsetSP(new Date(instante))
+    return new Date(instante)
+  }
+  return { inicio: viradaComoUtc(0), fim: viradaComoUtc(1) }
+}
+
+/** Inicio (05:00 de SP) do dia de servico de `agora`, como instante UTC. */
+export function inicioDoDiaServico(agora: Date): Date {
+  return intervaloDoDia(diaDeServico(agora)).inicio
+}
+
+/** Soma `n` dias (pode ser negativo) a uma data AAAA-MM-DD. */
+export function somarDias(dia: string, n: number): string {
+  const [ano, mes, d] = dia.split('-').map(Number) as [number, number, number]
+  return paraDia(Date.UTC(ano, mes - 1, d) + n * DIA_MS)
+}
+
+/** True para uma data real no formato AAAA-MM-DD. */
+export function diaValido(dia: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false
+  const [ano, mes, d] = dia.split('-').map(Number) as [number, number, number]
+  return paraDia(Date.UTC(ano, mes - 1, d)) === dia
 }
 
 export function contarPedidos(ativos: Pedido[], finalizadosHoje: Pedido[]): Contadores {
