@@ -76,6 +76,13 @@ describe('pedidos', () => {
     expect(await r.json()).toEqual({ erro: 'Escolha pelo menos um sabor' })
   })
 
+  it('observação com 141 caracteres devolve 400 com a mensagem', async () => {
+    const corpo = { ...(await corpoPedido()), observacao: 'a'.repeat(141) }
+    const r = await pedidosRota.POST(req('POST', corpo))
+    expect(r.status).toBe(400)
+    expect(await r.json()).toEqual({ erro: 'Observação com no máximo 140 caracteres' })
+  })
+
   it('corpo que não é JSON devolve 400', async () => {
     const r = await pedidosRota.POST(req('POST', '{quebrado'))
     expect(r.status).toBe(400)

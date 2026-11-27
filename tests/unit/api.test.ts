@@ -68,7 +68,7 @@ describe("api", () => {
     );
     await expect(executarAcao("abc", "pronto")).rejects.toBeInstanceOf(SessaoExpirada);
     await expect(
-      enviarPedido({ id: "a", cliente: "Ana", itens: [{ saborId: 1, quantidade: 1 }] }),
+      enviarPedido({ id: "a", cliente: "Ana", observacao: null, itens: [{ saborId: 1, quantidade: 1 }] }),
     ).rejects.toBeInstanceOf(SessaoExpirada);
   });
 
@@ -76,7 +76,7 @@ describe("api", () => {
     const criado = { id: "a", cliente: "Ana" };
     const fetchMock = vi.fn().mockResolvedValue(resposta(201, criado));
     vi.stubGlobal("fetch", fetchMock);
-    const novo = { id: "a", cliente: "Ana", itens: [{ saborId: 1, quantidade: 2 }] };
+    const novo = { id: "a", cliente: "Ana", observacao: null, itens: [{ saborId: 1, quantidade: 2 }] };
     await expect(enviarPedido(novo)).resolves.toEqual(criado);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("/api/pedidos");
@@ -110,7 +110,7 @@ describe("api", () => {
   it("outros erros HTTP rejeitam com a mensagem do servidor", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(400, { erro: "Informe o nome do cliente" })));
     await expect(
-      enviarPedido({ id: "a", cliente: "", itens: [{ saborId: 1, quantidade: 1 }] }),
+      enviarPedido({ id: "a", cliente: "", observacao: null, itens: [{ saborId: 1, quantidade: 1 }] }),
     ).rejects.toThrow("Informe o nome do cliente");
   });
 

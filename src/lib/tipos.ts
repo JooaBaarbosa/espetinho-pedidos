@@ -15,6 +15,7 @@ export interface Pedido {
   criadoEm: string
   prontoEm: string | null
   finalizadoEm: string | null
+  observacao: string | null
   itens: ItemPedido[]
 }
 

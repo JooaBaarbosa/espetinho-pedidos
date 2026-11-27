@@ -118,6 +118,12 @@ export const novoPedidoSchema = z.object({
     .trim()
     .min(1, 'Informe o nome do cliente')
     .max(40, 'Nome do cliente com no máximo 40 caracteres'),
+  observacao: z
+    .string()
+    .trim()
+    .max(140, 'Observação com no máximo 140 caracteres')
+    .nullish()
+    .transform((v) => (v ? v : null)),
   itens: z
     .array(
       z.object({
