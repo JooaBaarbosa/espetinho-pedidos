@@ -156,9 +156,10 @@
   }
 }
 
-/* Uma linha só a partir de 900 px: com três botões, em 768 px os contadores ficavam
-   com ~40 px cada e os rótulos eram cortados. Abaixo disso eles descem para a segunda linha. */
-@media (min-width: 900px) {
+/* Uma linha só a partir de 1024 px: com três botões, em 768, 900 e 1000 px os rótulos dos
+   contadores ("PREPARAÇÃO") eram cortados (medido no e2e). Abaixo disso eles descem para a
+   segunda linha. */
+@media (min-width: 1024px) {
   .topo {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "marca contadores botoes";
