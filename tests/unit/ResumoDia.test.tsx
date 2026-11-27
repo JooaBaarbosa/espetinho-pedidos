@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ResumoDia } from "@/components/ResumoDia";
@@ -145,9 +145,21 @@ describe("ResumoDia", () => {
     render(<ResumoDia buscar={buscar} />);
     await userEvent.click(screen.getByRole("button", { name: "Dia anterior" }));
     expect(await screen.findByText("9")).toBeInTheDocument();
-    resolverLento(dados({ anotados: 7 }));
-    await Promise.resolve();
+    await act(async () => {
+      resolverLento(dados({ anotados: 7 }));
+    });
     expect(screen.queryByText("7")).not.toBeInTheDocument();
     expect(screen.getByText("9")).toBeInTheDocument();
+  });
+
+  it("limpar o campo de data não busca de novo e mantém o dia", async () => {
+    const buscar = mockBuscar();
+    render(<ResumoDia buscar={buscar} />);
+    await screen.findByText("Pedidos anotados");
+    const campo = screen.getByLabelText("Data");
+    fireEvent.change(campo, { target: { value: "" } });
+    expect(buscar).toHaveBeenCalledTimes(1);
+    expect(campo).toHaveValue("2026-11-27");
+    expect(screen.getByText("sexta, 27/11/2026")).toBeInTheDocument();
   });
 });
