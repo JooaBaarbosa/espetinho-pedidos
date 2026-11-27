@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Settings } from "lucide-react";
+import { ChartColumn, Settings } from "lucide-react";
 import { Contadores } from "./Contadores";
 import { IconeMarca } from "./IconeMarca";
 import type { Contadores as ContadoresDados } from "@/lib/tipos";
@@ -32,6 +32,10 @@ export function Topo({ contadores, atrasadosPreparacao, atrasadosEspera, onNovoP
           <IconeMarca nome="espeto" tamanho={22} />
           <span className={styles.novoTexto}>Novo pedido</span>
         </button>
+        <Link href="/resumo" className={styles.config}>
+          <ChartColumn aria-hidden="true" size={22} />
+          <span className={styles.configTexto}>Resumo do dia</span>
+        </Link>
         <Link href="/configuracoes" className={styles.config}>
           <Settings aria-hidden="true" size={22} />
           <span className={styles.configTexto}>Configurações</span>
