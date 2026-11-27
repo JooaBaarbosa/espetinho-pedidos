@@ -38,7 +38,7 @@ docker compose rm -sf app-e2e    # derruba o app; na próxima rodada ele é migr
 - O serviço `e2e` usa a imagem `mcr.microsoft.com/playwright:v1.65.1-noble` e divide a rede do `app-e2e`: o app fica em `http://localhost:3000`, que o navegador trata como contexto seguro (igual ao https de produção).
 - Com o `app-e2e` já no ar, `docker compose run --rm e2e` reaproveita o build anterior. Depois de mudar o código, derrube o `app-e2e` antes de rodar de novo.
 - Cada teste reinicia o banco (`tests/e2e/apoio.ts`): apaga os pedidos e volta sabores e configuração ao seed.
-- `tests/e2e/telas.spec.ts` salva capturas do painel, do novo pedido, da entrada e das configurações em 390 px e 1024 px em `test-results/screenshots/` (fora do git), com pedidos de demonstração.
+- `tests/e2e/telas.spec.ts` salva capturas do painel (com um cartão atrasado e observações), do novo pedido, do resumo do dia (com dados e vazio), da entrada e das configurações em 390 px, 768 px e 1024 px em `test-results/screenshots/` (fora do git), com pedidos de demonstração. Também confere que nenhuma tela rola na horizontal e que nenhum texto do topo, dos cartões, do novo pedido ou do resumo sai cortado.
 - No CI (`.github/workflows/ci.yml`) não há `BASE_URL`: o próprio Playwright sobe o app com `webServer`.
 
 ## Publicação
@@ -78,6 +78,12 @@ No app, toque no ícone de engrenagem (Configurações):
 
 - **Sabores:** adicionar um sabor novo, renomear (lápis), mudar a ordem (setas) e desativar ou reativar. Sabor nunca é apagado, para não quebrar pedidos antigos; desativado, ele some do novo pedido.
 - **Tempo máximo:** minutos até um pedido contar como atrasado (1 a 120, padrão 15).
+
+### Observação e resumo do dia
+
+- **Observação:** campo opcional no novo pedido (até 140 caracteres, ex.: "sem cebola"). Aparece em destaque no cartão do pedido e em linha menor nos finalizados.
+- **Resumo do dia:** botão com ícone de gráfico no topo do painel (`/resumo`). Mostra pedidos anotados, entregues, cancelados, em andamento, espetinhos vendidos, tempo médio de espera e os vendidos por sabor. As setas e o campo de data abrem dias anteriores; a data fica na URL (`/resumo?dia=AAAA-MM-DD`).
+- **Virada às 05:00:** o dia de serviço vai das 05:00 às 05:00 do dia seguinte (horário de São Paulo). Um pedido anotado à 01:00 conta no dia anterior, e "Finalizados hoje" e os contadores só zeram às 05:00, não à meia-noite.
 
 ## Notas de versão
 

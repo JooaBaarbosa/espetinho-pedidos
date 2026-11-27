@@ -144,9 +144,6 @@
 
 @media (min-width: 768px) {
   .topo {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "marca contadores botoes";
-    gap: 1.5rem;
     padding: 0.75rem 1.5rem;
   }
 
@@ -156,6 +153,16 @@
 
   .titulo {
     font-size: 1.875rem;
+  }
+}
+
+/* Uma linha só a partir de 900 px: com três botões, em 768 px os contadores ficavam
+   com ~40 px cada e os rótulos eram cortados. Abaixo disso eles descem para a segunda linha. */
+@media (min-width: 900px) {
+  .topo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "marca contadores botoes";
+    gap: 1.5rem;
   }
 }
 
