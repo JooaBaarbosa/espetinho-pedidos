@@ -123,7 +123,7 @@ export const novoPedidoSchema = z.object({
     .trim()
     .max(140, 'Observação com no máximo 140 caracteres')
     .nullish()
-    .transform((v) => (v ? v : null)),
+    .transform((v) => (v ? v.replace(/(?:\r?\n){3,}/g, '\n\n') : null)),
   itens: z
     .array(
       z.object({

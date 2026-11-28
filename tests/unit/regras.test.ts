@@ -184,6 +184,13 @@ describe('novoPedidoSchema', () => {
       expect(novoPedidoSchema.safeParse({ ...base, observacao: 'a'.repeat(140) }).success).toBe(true)
       expect(msgs({ ...base, observacao: 'a'.repeat(141) })).toContain('Observação com no máximo 140 caracteres')
     })
+    it('limita quebras de linha consecutivas a uma linha em branco', () => {
+      const obs = (v: string) => novoPedidoSchema.parse({ ...base, observacao: v }).observacao
+      expect(obs('a\n\n\n\nb')).toBe('a\n\nb')
+      expect(obs('a\nb')).toBe('a\nb')
+      expect(obs('a\n\nb')).toBe('a\n\nb')
+      expect(obs('a\r\n\r\n\r\nb')).toBe('a\n\nb')
+    })
     it('mantem a quebra de linha', () => {
       expect(novoPedidoSchema.parse({ ...base, observacao: 'sem cebola\nbem passado' }).observacao).toBe(
         'sem cebola\nbem passado',
