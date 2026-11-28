@@ -11,6 +11,12 @@
   letter-spacing: 0.04em;
 }
 
+.regra {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--suave);
+}
+
 .data {
   margin: 0;
   font-family: var(--font-rotulo), sans-serif;

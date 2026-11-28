@@ -125,6 +125,22 @@ describe("ResumoDia", () => {
     expect(buscar).toHaveBeenCalledTimes(2);
   });
 
+  it("ErroApi 500 trata como erro de rede e permite tentar de novo", async () => {
+    const buscar = vi.fn().mockRejectedValueOnce(new ErroApi("Erro interno", 500)).mockResolvedValue(dados());
+    render(<ResumoDia buscar={buscar} />);
+    expect(await screen.findByText("Não foi possível carregar o resumo.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(await screen.findByText("Pedidos anotados")).toBeInTheDocument();
+    expect(buscar).toHaveBeenCalledTimes(2);
+  });
+
+  it("explica a regra de contagem do dia", async () => {
+    render(<ResumoDia buscar={mockBuscar()} />);
+    expect(
+      await screen.findByText("Conta os pedidos anotados entre 05:00 deste dia e 05:00 do dia seguinte."),
+    ).toBeInTheDocument();
+  });
+
   it("ErroApi 400 mostra a mensagem do servidor e o botão Hoje", async () => {
     render(<ResumoDia buscar={vi.fn().mockRejectedValue(new ErroApi("Data inválida", 400))} />);
     expect(await screen.findByText("Data inválida")).toBeInTheDocument();
