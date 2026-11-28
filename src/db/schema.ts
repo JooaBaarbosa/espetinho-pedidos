@@ -32,7 +32,10 @@ export const pedidos = pgTable(
     finalizadoEm: timestamp('finalizado_em', { withTimezone: true }),
     observacao: text('observacao'),
   },
-  (t) => [index('pedidos_status_criado_idx').on(t.status, t.criadoEm)],
+  (t) => [
+    index('pedidos_status_criado_idx').on(t.status, t.criadoEm),
+    index('pedidos_criado_idx').on(t.criadoEm),
+  ],
 )
 
 export const itensPedido = pgTable(
@@ -48,7 +51,10 @@ export const itensPedido = pgTable(
     nomeSabor: text('nome_sabor').notNull(),
     quantidade: integer('quantidade').notNull(),
   },
-  (t) => [check('itens_pedido_quantidade_check', sql`${t.quantidade} between 1 and 50`)],
+  (t) => [
+    check('itens_pedido_quantidade_check', sql`${t.quantidade} between 1 and 50`),
+    index('itens_pedido_pedido_idx').on(t.pedidoId),
+  ],
 )
 
 export const config = pgTable('config', {
