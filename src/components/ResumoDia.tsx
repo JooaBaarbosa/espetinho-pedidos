@@ -61,7 +61,7 @@ export function ResumoDia({ diaInicial, buscar = buscarResumo, aoMudarDia }: Pro
           return;
         }
         setErro(
-          e instanceof ErroApi
+          e instanceof ErroApi && e.status < 500
             ? { mensagem: e.message, doServidor: true }
             : { mensagem: MSG_REDE, doServidor: false },
         );
@@ -95,6 +95,9 @@ export function ResumoDia({ diaInicial, buscar = buscarResumo, aoMudarDia }: Pro
       </h1>
       <p className={styles.data} aria-live="polite">
         {dataPorExtenso(dia)}
+      </p>
+      <p className={styles.regra}>
+        Conta os pedidos anotados entre 05:00 deste dia e 05:00 do dia seguinte.
       </p>
 
       <div className={styles.navegacao}>
